@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Correos Size &amp; Rate Calc (Spain) — offline checker for Correos domestic Carta Ordinaria/Certificada and Paq Estándar/Premium dimensions (L+W+H ≤ 210 cm), volumetric weight (÷6000), and 2025–2026 tariffs.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Correos Size &amp; Rate Calc">
+  <meta property="og:description" content="Offline Spain Correos calculator for Carta and Paq weight, volumetric weight, L+W+H ≤ 210 cm check, and 2025–2026 retail rates.">
+  <title>Correos Size &amp; Rate Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">Correos Size &amp; Rate Calc</strong>
+          <span class="region-badge" data-text="regionBadge">ES Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated domestic rate</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Fits standard</span>
+      </div>
+      <div class="hero-metric">
+        <output id="priceValue" dir="ltr">17,10 €</output>
+        <span id="serviceMeta" class="sub-metric"></span>
+      </div>
+      <div class="metrics-grid">
+        <div class="m-cell">
+          <span data-text="sumMetricLabel">L + W + H</span>
+          <strong id="sumMetricVal" class="num" dir="ltr">80 / 210 cm</strong>
+        </div>
+        <div class="m-cell">
+          <span data-text="sideMetricLabel">Max side</span>
+          <strong id="sideMetricVal" class="num" dir="ltr">35 / 120 cm</strong>
+        </div>
+        <div class="m-cell">
+          <span data-text="weightMetricLabel">Billed weight</span>
+          <strong id="weightMetricVal" class="num" dir="ltr">2.92 kg</strong>
+        </div>
+      </div>
+      <p id="heroTip" class="hero-tip"></p>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="serviceLabel">Correos service</span>
+        <div class="service-grid" role="group">
+          <button type="button" class="seg-btn" data-service="carta_ord">
+            <strong data-text="svc_carta_ord">Carta Ordinaria</strong>
+            <small data-text="svc_carta_ord_sub">≤ 2 kg · ≤ 90 cm</small>
+          </button>
+          <button type="button" class="seg-btn" data-service="carta_cert">
+            <strong data-text="svc_carta_cert">Carta Certificada</strong>
+            <small data-text="svc_carta_cert_sub">Tracked · ≤ 2 kg</small>
+          </button>
+          <button type="button" class="seg-btn" data-service="paq_std">
+            <strong data-text="svc_paq_std">Paq Estándar</strong>
+            <small data-text="svc_paq_std_sub">48–72h · ≤ 210 cm</small>
+          </button>
+          <button type="button" class="seg-btn" data-service="paq_prem">
+            <strong data-text="svc_paq_prem">Paq Premium</strong>
+            <small data-text="svc_paq_prem_sub">24–48h · ≤ 210 cm</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="label" data-text="presetsLabel">Quick box / envelope presets</span>
+        <div class="pill-row" role="group">
+          <button type="button" class="pill-sm" data-preset="dl" data-text="preset_dl">DL Envelope</button>
+          <button type="button" class="pill-sm" data-preset="c4" data-text="preset_c4">C4 / A4</button>
+          <button type="button" class="pill-sm" data-preset="box_m" data-text="preset_box_m">Box M</button>
+          <button type="button" class="pill-sm" data-preset="box_l" data-text="preset_box_l">Box L (Vol.)</button>
+        </div>
+      </div>
+
+      <div class="dim-grid">
+        <div class="field">
+          <label for="lenInput" class="label" data-text="lengthLabel">Length (cm)</label>
+          <div class="stepper">
+            <button id="lenDown" type="button" aria-label="-1 cm">−1</button>
+            <input id="lenInput" type="number" inputmode="decimal" min="0.1" max="300" step="0.5" value="35">
+            <button id="lenUp" type="button" aria-label="+1 cm">+1</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="widInput" class="label" data-text="widthLabel">Width (cm)</label>
+          <div class="stepper">
+            <button id="widDown" type="button" aria-label="-1 cm">−1</button>
+            <input id="widInput" type="number" inputmode="decimal" min="0.1" max="300" step="0.5" value="25">
+            <button id="widUp" type="button" aria-label="+1 cm">+1</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="heiInput" class="label" data-text="heightLabel">Height / thick (cm)</label>
+          <div class="stepper">
+            <button id="heiDown" type="button" aria-label="-0.5 cm">−0.5</button>
+            <input id="heiInput" type="number" inputmode="decimal" min="0.1" max="300" step="0.1" value="20">
+            <button id="heiUp" type="button" aria-label="+0.5 cm">+0.5</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="weight-head">
+            <label for="weightInput" class="label" data-text="weightLabel">Actual weight</label>
+            <button id="unitToggle" type="button" class="unit-btn">kg</button>
+          </div>
+          <div class="stepper">
+            <button id="weightDown" type="button" aria-label="-weight">−0.5</button>
+            <input id="weightInput" type="number" inputmode="decimal" min="0.01" max="100" step="0.1" value="2.2">
+            <button id="weightUp" type="button" aria-label="+weight">+0.5</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card compare-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Size &amp; Volumetric Check</h2>
+      </div>
+      <div class="svg-wrap">
+        <svg id="limitSvg" viewBox="0 0 600 156" role="img" aria-label="Correos size and volumetric weight gauge"></svg>
+      </div>
+
+      <h3 class="sub-heading" data-text="tableTitle">Compare all 4 services</h3>
+      <div id="compareList" class="compare-list" role="list"></div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="tariffYearHeading">Official Tariff Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-year="2026" data-text="year2026">2026 Official PVP (IVA incl.)</button>
+        <button type="button" class="rule-btn" data-year="2025" data-text="year2025">2025 Official PVP (IVA incl.)</button>
+      </div>
+      <p data-text="tariffNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="es-correos-size.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-correos-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

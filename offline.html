@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Correos Size &amp; Rate Calc (Spain) — offline checker for Correos domestic Carta Ordinaria/Certificada and Paq Estándar/Premium dimensions (L+W+H ≤ 210 cm), volumetric weight (÷6000), and 2025–2026 tariffs.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Correos Size &amp; Rate Calc">
+  <meta property="og:description" content="Offline Spain Correos calculator for Carta and Paq weight, volumetric weight, L+W+H ≤ 210 cm check, and 2025–2026 retail rates.">
+  <title>Correos Size &amp; Rate Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #222930;
+  --muted: #55606b;
+  --accent: #254b6e;
+  --accent-soft: #e6eef5;
+  --ok: #2f5746;
+  --ok-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.status-pill[data-status="warn"],
+.status-pill[data-status="extra"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#priceValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.m-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.m-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.m-cell strong {
+  font-size: 0.9rem;
+}
+
+.hero-tip {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.hero-tip:empty { display: none }
+.hero-tip[data-tone="warn"] { color: var(--warn) }
+.hero-tip[data-tone="danger"] { color: var(--danger) }
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 54px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #dbe6f0;
+}
+
+.preset-row {
+  display: grid;
+  gap: 6px;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-sm {
+  flex: 1 1 6.5rem;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.weight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.unit-btn {
+  min-width: 48px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chart-title, .sub-heading {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#limitSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.compare-list {
+  display: grid;
+  gap: 6px;
+}
+
+.cmp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: start;
+}
+
+.cmp-row[aria-current="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.cmp-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cmp-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.cmp-badge[data-status="warn"],
+.cmp-badge[data-status="extra"] { background: var(--warn-soft); color: var(--warn) }
+.cmp-badge[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.cmp-price {
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.8rem;
+  text-align: end;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .dim-grid { grid-template-columns: 1fr }
+  .metrics-grid { grid-template-columns: 1fr }
+  .unit-btn { min-height: 44px }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); overflow-wrap: anywhere; font-weight: 600 }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">Correos Size &amp; Rate Calc</strong>
+          <span class="region-badge" data-text="regionBadge">ES Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated domestic rate</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Fits standard</span>
+      </div>
+      <div class="hero-metric">
+        <output id="priceValue" dir="ltr">17,10 €</output>
+        <span id="serviceMeta" class="sub-metric"></span>
+      </div>
+      <div class="metrics-grid">
+        <div class="m-cell">
+          <span data-text="sumMetricLabel">L + W + H</span>
+          <strong id="sumMetricVal" class="num" dir="ltr">80 / 210 cm</strong>
+        </div>
+        <div class="m-cell">
+          <span data-text="sideMetricLabel">Max side</span>
+          <strong id="sideMetricVal" class="num" dir="ltr">35 / 120 cm</strong>
+        </div>
+        <div class="m-cell">
+          <span data-text="weightMetricLabel">Billed weight</span>
+          <strong id="weightMetricVal" class="num" dir="ltr">2.92 kg</strong>
+        </div>
+      </div>
+      <p id="heroTip" class="hero-tip"></p>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="serviceLabel">Correos service</span>
+        <div class="service-grid" role="group">
+          <button type="button" class="seg-btn" data-service="carta_ord">
+            <strong data-text="svc_carta_ord">Carta Ordinaria</strong>
+            <small data-text="svc_carta_ord_sub">≤ 2 kg · ≤ 90 cm</small>
+          </button>
+          <button type="button" class="seg-btn" data-service="carta_cert">
+            <strong data-text="svc_carta_cert">Carta Certificada</strong>
+            <small data-text="svc_carta_cert_sub">Tracked · ≤ 2 kg</small>
+          </button>
+          <button type="button" class="seg-btn" data-service="paq_std">
+            <strong data-text="svc_paq_std">Paq Estándar</strong>
+            <small data-text="svc_paq_std_sub">48–72h · ≤ 210 cm</small>
+          </button>
+          <button type="button" class="seg-btn" data-service="paq_prem">
+            <strong data-text="svc_paq_prem">Paq Premium</strong>
+            <small data-text="svc_paq_prem_sub">24–48h · ≤ 210 cm</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="label" data-text="presetsLabel">Quick box / envelope presets</span>
+        <div class="pill-row" role="group">
+          <button type="button" class="pill-sm" data-preset="dl" data-text="preset_dl">DL Envelope</button>
+          <button type="button" class="pill-sm" data-preset="c4" data-text="preset_c4">C4 / A4</button>
+          <button type="button" class="pill-sm" data-preset="box_m" data-text="preset_box_m">Box M</button>
+          <button type="button" class="pill-sm" data-preset="box_l" data-text="preset_box_l">Box L (Vol.)</button>
+        </div>
+      </div>
+
+      <div class="dim-grid">
+        <div class="field">
+          <label for="lenInput" class="label" data-text="lengthLabel">Length (cm)</label>
+          <div class="stepper">
+            <button id="lenDown" type="button" aria-label="-1 cm">−1</button>
+            <input id="lenInput" type="number" inputmode="decimal" min="0.1" max="300" step="0.5" value="35">
+            <button id="lenUp" type="button" aria-label="+1 cm">+1</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="widInput" class="label" data-text="widthLabel">Width (cm)</label>
+          <div class="stepper">
+            <button id="widDown" type="button" aria-label="-1 cm">−1</button>
+            <input id="widInput" type="number" inputmode="decimal" min="0.1" max="300" step="0.5" value="25">
+            <button id="widUp" type="button" aria-label="+1 cm">+1</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="heiInput" class="label" data-text="heightLabel">Height / thick (cm)</label>
+          <div class="stepper">
+            <button id="heiDown" type="button" aria-label="-0.5 cm">−0.5</button>
+            <input id="heiInput" type="number" inputmode="decimal" min="0.1" max="300" step="0.1" value="20">
+            <button id="heiUp" type="button" aria-label="+0.5 cm">+0.5</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="weight-head">
+            <label for="weightInput" class="label" data-text="weightLabel">Actual weight</label>
+            <button id="unitToggle" type="button" class="unit-btn">kg</button>
+          </div>
+          <div class="stepper">
+            <button id="weightDown" type="button" aria-label="-weight">−0.5</button>
+            <input id="weightInput" type="number" inputmode="decimal" min="0.01" max="100" step="0.1" value="2.2">
+            <button id="weightUp" type="button" aria-label="+weight">+0.5</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card compare-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Size &amp; Volumetric Check</h2>
+      </div>
+      <div class="svg-wrap">
+        <svg id="limitSvg" viewBox="0 0 600 156" role="img" aria-label="Correos size and volumetric weight gauge"></svg>
+      </div>
+
+      <h3 class="sub-heading" data-text="tableTitle">Compare all 4 services</h3>
+      <div id="compareList" class="compare-list" role="list"></div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="tariffYearHeading">Official Tariff Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-year="2026" data-text="year2026">2026 Official PVP (IVA incl.)</button>
+        <button type="button" class="rule-btn" data-year="2025" data-text="year2025">2025 Official PVP (IVA incl.)</button>
+      </div>
+      <p data-text="tariffNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-correos-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Spain-specific app: UI supports native Spanish (es) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Correos Size & Rate Calc",
+    "regionBadge": "ES Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated domestic rate",
+    "statusOk": "Fits standard",
+    "statusWarn": "Non-normalized",
+    "statusExtra": "Máximo Extra (+35%)",
+    "statusOver": "Over limit",
+    "notEligible": "Not eligible",
+    "sumMetricLabel": "L + W + H",
+    "sideMetricLabel": "Max side",
+    "weightMetricLabel": "Billed weight",
+    "volAppliedTag": "Volumetric ({vol} kg > {act} kg actual)",
+    "actualWeightTag": "Actual weight ({act} kg)",
+    "serviceLabel": "Correos service",
+    "svc_carta_ord": "Carta Ordinaria",
+    "svc_carta_ord_sub": "≤ 2 kg · ≤ 90 cm",
+    "svc_carta_cert": "Carta Certificada",
+    "svc_carta_cert_sub": "Tracked · ≤ 2 kg",
+    "svc_paq_std": "Paq Estándar",
+    "svc_paq_std_sub": "48–72h · ≤ 210 cm",
+    "svc_paq_prem": "Paq Premium",
+    "svc_paq_prem_sub": "24–48h · ≤ 210 cm",
+    "presetsLabel": "Quick box / envelope presets",
+    "preset_dl": "DL Envelope",
+    "preset_c4": "C4 / A4",
+    "preset_box_m": "Box M",
+    "preset_box_l": "Box L (Vol.)",
+    "lengthLabel": "Length (cm)",
+    "widthLabel": "Width (cm)",
+    "heightLabel": "Height / thick (cm)",
+    "weightLabel": "Actual weight",
+    "unitBtn": "Unit: {u}",
+    "chartTitle": "Size & Volumetric Check",
+    "gaugeSumLabel": "L+W+H",
+    "gaugeSideLabel": "Max side",
+    "gaugeVolLabel": "Vol. vs Actual",
+    "tableTitle": "Compare all 4 services",
+    "colService": "Service",
+    "colStatus": "Fit",
+    "colPrice": "Est. PVP",
+    "fitOk": "OK",
+    "fitExtra": "+35%",
+    "fitNonNorm": "Non-norm.",
+    "fitOver": "Over",
+    "tipVolumetric": "Volumetric weight ({vol} kg = L×W×H÷6000) exceeds actual {act} kg and sets the billed bracket.",
+    "tipExtra": "Sum {sum} cm or max side {side} cm exceeds 210/120 cm standard limit; Máximo Extra (+35%, up to 270/170 cm) applies.",
+    "tipNonNorm": "Weight is ≤ 20 g, but size/thickness exceeds 23.5×12×0.5 cm normalized letter rules; billed at 20–50 g rate.",
+    "tipNormalized": "Qualifies as Normalized letter (14–23.5 × 9–12 × ≤0.5 cm, ≤20 g) — lowest tariff.",
+    "tipCheaper": "Tip: This item also fits {svc} ({price}) for {save} less.",
+    "issue_belowMinCarta": "Below Carta minimum label area (14 × 9 cm).",
+    "issue_sumOver90": "L+W+H ({sum} cm) exceeds Carta 90 cm limit.",
+    "issue_sideOver60": "Longest side ({side} cm) exceeds Carta 60 cm limit.",
+    "issue_weightOver2kg": "Weight exceeds Carta 2 kg limit (use Paq).",
+    "issue_belowMinPaq": "Below Paq minimum label area (14.5 × 10 cm).",
+    "issue_sumOver270": "L+W+H ({sum} cm) exceeds even Máximo Extra 270 cm limit.",
+    "issue_sumOver210": "L+W+H ({sum} cm) exceeds standard 210 cm limit.",
+    "issue_sideOver170": "Longest side ({side} cm) exceeds Máximo Extra 170 cm limit.",
+    "issue_sideOver120": "Longest side ({side} cm) exceeds standard 120 cm limit.",
+    "issue_weightOver30kg": "Actual weight exceeds Paq 30 kg retail limit.",
+    "issue_volOver60kg": "Volumetric weight exceeds Paq 60 kg maximum.",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Correos Spain 2025–2026 Peninsula/Balearic retail PVP). Not official legal or postal advice.",
+    "tariffYearHeading": "Official Tariff Schedule",
+    "year2026": "2026 Official PVP (IVA incl.)",
+    "year2025": "2025 Official PVP (IVA incl.)",
+    "tariffNote": "Paq Estándar & Paq Premium apply volumetric weight (L×W×H ÷ 6000 cm³/kg, 167 kg/m³) when higher than scale weight. Standard L+W+H ≤ 210 cm (max side ≤ 120 cm); Máximo Extra adds ~35% up to 270 cm (side ≤ 170 cm).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built specifically for Correos España (ES) domestic Peninsula & Balearic retail tariffs. Figures are for local estimation reference only — not official legal, tax, or postal advice. Canary Islands, Ceuta, Melilla, and Citypaq/online contract rates may differ; verify at correos.es or a post office.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Correos Size & Rate ({year})\nService: {service} · Status: {status}\nDimensions: {l} × {w} × {h} cm (L+W+H = {sum} cm)\nActual: {act} kg · Volumetric: {vol} kg · Billed: {billed} kg\nEst. PVP: {price}"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Correos Medidas y Tarifas",
+    "regionBadge": "Solo España",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda y tarifas",
+    "close": "Cerrar",
+    "heroLabel": "Tarifa nacional estimada",
+    "statusOk": "Apto estándar",
+    "statusWarn": "No normalizada",
+    "statusExtra": "Máximo Extra (+35%)",
+    "statusOver": "Excede límite",
+    "notEligible": "No admitido",
+    "sumMetricLabel": "L + A + H",
+    "sideMetricLabel": "Lado máx.",
+    "weightMetricLabel": "Peso tasado",
+    "volAppliedTag": "Volumétrico ({vol} kg > {act} kg real)",
+    "actualWeightTag": "Peso real ({act} kg)",
+    "serviceLabel": "Servicio de Correos",
+    "svc_carta_ord": "Carta Ordinaria",
+    "svc_carta_ord_sub": "≤ 2 kg · ≤ 90 cm",
+    "svc_carta_cert": "Carta Certificada",
+    "svc_carta_cert_sub": "Seguimiento · ≤ 2 kg",
+    "svc_paq_std": "Paq Estándar",
+    "svc_paq_std_sub": "48–72h · ≤ 210 cm",
+    "svc_paq_prem": "Paq Premium",
+    "svc_paq_prem_sub": "24–48h · ≤ 210 cm",
+    "presetsLabel": "Formatos rápidos",
+    "preset_dl": "Sobre DL",
+    "preset_c4": "Sobre C4 / A4",
+    "preset_box_m": "Caja M",
+    "preset_box_l": "Caja L (Vol.)",
+    "lengthLabel": "Largo (cm)",
+    "widthLabel": "Ancho (cm)",
+    "heightLabel": "Alto / grosor (cm)",
+    "weightLabel": "Peso real",
+    "unitBtn": "Unidad: {u}",
+    "chartTitle": "Comprobación de medidas y peso volumétrico",
+    "gaugeSumLabel": "L+A+H",
+    "gaugeSideLabel": "Lado máx.",
+    "gaugeVolLabel": "Vol. vs Real",
+    "tableTitle": "Comparar los 4 servicios",
+    "colService": "Servicio",
+    "colStatus": "Estado",
+    "colPrice": "PVP est.",
+    "fitOk": "OK",
+    "fitExtra": "+35%",
+    "fitNonNorm": "No norm.",
+    "fitOver": "Excede",
+    "tipVolumetric": "El peso volumétrico ({vol} kg = L×A×H÷6000) supera al peso real ({act} kg) y determina el tramo.",
+    "tipExtra": "La suma ({sum} cm) o el lado mayor ({side} cm) supera el límite estándar (210/120 cm); aplica Máximo Extra (+35%, hasta 270/170 cm).",
+    "tipNonNorm": "Pesa ≤ 20 g, pero supera 23,5×12×0,5 cm de carta normalizada; se tarifica en el tramo de 20–50 g.",
+    "tipNormalized": "Cumple como carta normalizada (14–23,5 × 9–12 × ≤0,5 cm, ≤20 g): tarifa mínima.",
+    "tipCheaper": "Consejo: También cabe en {svc} ({price}), ahorrando {save}.",
+    "issue_belowMinCarta": "Por debajo del mínimo para Carta (14 × 9 cm).",
+    "issue_sumOver90": "L+A+H ({sum} cm) supera el máximo de 90 cm para Carta.",
+    "issue_sideOver60": "El lado mayor ({side} cm) supera los 60 cm para Carta.",
+    "issue_weightOver2kg": "El peso supera el máximo de 2 kg para Carta (usa Paq).",
+    "issue_belowMinPaq": "Por debajo del mínimo de etiqueta para Paq (14,5 × 10 cm).",
+    "issue_sumOver270": "L+A+H ({sum} cm) supera incluso el límite Máximo Extra de 270 cm.",
+    "issue_sumOver210": "L+A+H ({sum} cm) supera el límite estándar de 210 cm.",
+    "issue_sideOver170": "El lado mayor ({side} cm) supera el límite Máximo Extra de 170 cm.",
+    "issue_sideOver120": "El lado mayor ({side} cm) supera el límite estándar de 120 cm.",
+    "issue_weightOver30kg": "El peso real supera los 30 kg máximos en oficina.",
+    "issue_volOver60kg": "El peso volumétrico supera el tope máximo de 60 kg.",
+    "copySummary": "Copiar resumen",
+    "reset": "Restablecer",
+    "copied": "Resumen copiado al portapapeles.",
+    "copyFallback": "No se pudo copiar. Selecciona y copia los datos en pantalla.",
+    "resetDone": "Valores restablecidos.",
+    "undo": "Deshacer",
+    "disclaimerShort": "Solo estimación local (tarifas Correos España 2025–2026 Península/Baleares). No constituye asesoramiento oficial ni legal.",
+    "tariffYearHeading": "Tarifario oficial aplicable",
+    "year2026": "PVP Oficial 2026 (IVA incl.)",
+    "year2025": "PVP Oficial 2025 (IVA incl.)",
+    "tariffNote": "Paq Estándar y Paq Premium aplican peso volumétrico (L×A×H ÷ 6000 cm³/kg, 167 kg/m³) cuando supera al peso en báscula. Estándar L+A+H ≤ 210 cm (lado ≤ 120 cm); Máximo Extra añade ~35% hasta 270 cm (lado ≤ 170 cm).",
+    "regionHeading": "Ámbito y aviso legal",
+    "regionNotice": "Diseñada para envíos nacionales de Correos España (ES, Península y Baleares) en oficina. Cálculo orientativo local: no es asesoramiento postal, fiscal ni legal oficial. Canarias, Ceuta, Melilla o tarifas online/contrato pueden variar; consulta correos.es.",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "summaryTemplate": "Correos Medidas y Tarifas ({year})\nServicio: {service} · Estado: {status}\nMedidas: {l} × {w} × {h} cm (L+A+H = {sum} cm)\nReal: {act} kg · Volumétrico: {vol} kg · Tasado: {billed} kg\nPVP est.: {price}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure Correos (Spain) domestic size, volumetric weight & tariff calculation engine.
+// Covers Peninsula & Balearic retail office tariffs (PVP with IVA included, 2025 & 2026).
+
+const SERVICES = ['carta_ord', 'carta_cert', 'paq_std', 'paq_prem'];
+
+const PRESETS = Object.freeze({
+  dl: { lengthCm: 22, widthCm: 11, heightCm: 0.4, weightGrams: 18, service: 'carta_ord' },
+  c4: { lengthCm: 32.4, widthCm: 22.9, heightCm: 1.5, weightGrams: 180, service: 'carta_cert' },
+  box_m: { lengthCm: 35, widthCm: 25, heightCm: 20, weightGrams: 2200, service: 'paq_std' },
+  box_l: { lengthCm: 60, widthCm: 50, heightCm: 45, weightGrams: 4000, service: 'paq_prem' }
+});
+
+// Official retail PVP (EUR, IVA included) for domestic Peninsula/Balearic shipments.
+const TARIFFS = Object.freeze({
+  '2026': {
+    carta_ord: [
+      { maxGrams: 20, normalizedOnly: true, price: 0.96, tier: '<=20g-norm' },
+      { maxGrams: 50, price: 1.15, tier: '20-50g' },
+      { maxGrams: 100, price: 1.75, tier: '50-100g' },
+      { maxGrams: 500, price: 3.70, tier: '100-500g' },
+      { maxGrams: 1000, price: 6.90, tier: '500-1000g' },
+      { maxGrams: 2000, price: 7.45, tier: '1000-2000g' }
+    ],
+    carta_cert: [
+      { maxGrams: 20, normalizedOnly: true, price: 5.74, tier: '<=20g-norm' },
+      { maxGrams: 50, price: 5.93, tier: '20-50g' },
+      { maxGrams: 100, price: 6.53, tier: '50-100g' },
+      { maxGrams: 500, price: 8.48, tier: '100-500g' },
+      { maxGrams: 1000, price: 11.68, tier: '500-1000g' },
+      { maxGrams: 2000, price: 12.23, tier: '1000-2000g' }
+    ],
+    paq_std: [
+      { maxKg: 1, price: 13.65, tier: '<=1kg' },
+      { maxKg: 5, price: 17.10, tier: '1-5kg' },
+      { maxKg: 10, price: 22.95, tier: '5-10kg' },
+      { maxKg: 15, price: 27.81, tier: '10-15kg' },
+      { maxKg: 20, price: 33.65, tier: '15-20kg' },
+      { maxKg: 25, price: 39.00, tier: '20-25kg' },
+      { maxKg: 30, price: 44.27, tier: '25-30kg' }
+    ],
+    paq_prem: [
+      { maxKg: 1, price: 15.35, tier: '<=1kg' },
+      { maxKg: 5, price: 18.90, tier: '1-5kg' },
+      { maxKg: 10, price: 24.74, tier: '5-10kg' },
+      { maxKg: 15, price: 29.45, tier: '10-15kg' },
+      { maxKg: 20, price: 35.90, tier: '15-20kg' },
+      { maxKg: 25, price: 42.50, tier: '20-25kg' },
+      { maxKg: 30, price: 48.90, tier: '25-30kg' }
+    ]
+  },
+  '2025': {
+    carta_ord: [
+      { maxGrams: 20, normalizedOnly: true, price: 0.89, tier: '<=20g-norm' },
+      { maxGrams: 50, price: 1.03, tier: '20-50g' },
+      { maxGrams: 100, price: 1.60, tier: '50-100g' },
+      { maxGrams: 500, price: 3.10, tier: '100-500g' },
+      { maxGrams: 1000, price: 6.25, tier: '500-1000g' },
+      { maxGrams: 2000, price: 6.70, tier: '1000-2000g' }
+    ],
+    carta_cert: [
+      { maxGrams: 20, normalizedOnly: true, price: 5.29, tier: '<=20g-norm' },
+      { maxGrams: 50, price: 5.43, tier: '20-50g' },
+      { maxGrams: 100, price: 6.00, tier: '50-100g' },
+      { maxGrams: 500, price: 7.50, tier: '100-500g' },
+      { maxGrams: 1000, price: 10.65, tier: '500-1000g' },
+      { maxGrams: 2000, price: 11.10, tier: '1000-2000g' }
+    ],
+    paq_std: [
+      { maxKg: 1, price: 13.65, tier: '<=1kg' },
+      { maxKg: 5, price: 17.10, tier: '1-5kg' },
+      { maxKg: 10, price: 22.95, tier: '5-10kg' },
+      { maxKg: 15, price: 27.81, tier: '10-15kg' },
+      { maxKg: 20, price: 33.65, tier: '15-20kg' },
+      { maxKg: 25, price: 39.00, tier: '20-25kg' },
+      { maxKg: 30, price: 44.27, tier: '25-30kg' }
+    ],
+    paq_prem: [
+      { maxKg: 1, price: 15.35, tier: '<=1kg' },
+      { maxKg: 5, price: 18.90, tier: '1-5kg' },
+      { maxKg: 10, price: 24.74, tier: '5-10kg' },
+      { maxKg: 15, price: 29.45, tier: '10-15kg' },
+      { maxKg: 20, price: 35.90, tier: '15-20kg' },
+      { maxKg: 25, price: 42.50, tier: '20-25kg' },
+      { maxKg: 30, price: 48.90, tier: '25-30kg' }
+    ]
+  }
+});
+
+const EXTRA_SURCHARGE = 1.35; // Correos Máximo Extra (~35% surcharge when 210 < L+W+H <= 270 or 120 < maxSide <= 170)
+
+function clamp(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const lengthCm = Math.round(clamp(input.lengthCm ?? 35, 0.1, 300) * 10) / 10;
+  const widthCm = Math.round(clamp(input.widthCm ?? 25, 0.1, 300) * 10) / 10;
+  const heightCm = Math.round(clamp(input.heightCm ?? 20, 0.1, 300) * 10) / 10;
+  const weightGrams = Math.round(clamp(input.weightGrams ?? 2200, 1, 100000));
+  const service = SERVICES.includes(input.service) ? input.service : 'paq_std';
+  const tariffYear = input.tariffYear === '2025' ? '2025' : '2026';
+  const weightUnit = input.weightUnit === 'g' ? 'g' : 'kg';
+  return { lengthCm, widthCm, heightCm, weightGrams, service, tariffYear, weightUnit };
+}
+
+function measurePackage(config) {
+  const c = normalizeConfig(config);
+  const sides = [c.lengthCm, c.widthCm, c.heightCm].sort((a, b) => b - a);
+  const [maxSideCm, midSideCm, minSideCm] = sides;
+  const sumCm = Math.round((c.lengthCm + c.widthCm + c.heightCm) * 10) / 10;
+  const volumeCm3 = c.lengthCm * c.widthCm * c.heightCm;
+  const volumetricKg = Math.round((volumeCm3 / 6000) * 1000) / 1000;
+  const actualKg = Math.round((c.weightGrams / 1000) * 1000) / 1000;
+  // Normalized letter: rectangular 14-23.5 x 9-12 cm, <= 0.5 cm thick, <= 20 g
+  const isNormalized =
+    maxSideCm >= 14 && maxSideCm <= 23.5 &&
+    midSideCm >= 9 && midSideCm <= 12 &&
+    minSideCm <= 0.5 &&
+    c.weightGrams <= 20;
+  return {
+    ...c,
+    maxSideCm,
+    midSideCm,
+    minSideCm,
+    sumCm,
+    volumeCm3,
+    volumetricKg,
+    actualKg,
+    isNormalized
+  };
+}
+
+function lookupPaqPrice(table, billedKg, service) {
+  for (const row of table) {
+    if (billedKg <= row.maxKg) return { price: row.price, tier: row.tier, volumetricBandExceeded: false };
+  }
+  // Volumetric weight between 30 kg and 60 kg (official volumetric cap is 60 kg while actual weight <= 30 kg)
+  const last = table[table.length - 1];
+  const extraSteps = Math.ceil((billedKg - 30) / 5);
+  const stepRate = service === 'paq_prem' ? 6.40 : 5.30;
+  return {
+    price: Math.round((last.price + extraSteps * stepRate) * 100) / 100,
+    tier: '30-60kg-vol',
+    volumetricBandExceeded: true
+  };
+}
+
+function evaluateService(service, config) {
+  const m = measurePackage({ ...config, service });
+  const yearTable = TARIFFS[m.tariffYear][service];
+  const isCarta = service === 'carta_ord' || service === 'carta_cert';
+
+  if (isCarta) {
+    const meetsMin = m.maxSideCm >= 14 && m.midSideCm >= 9;
+    const issues = [];
+    if (!meetsMin) issues.push('belowMinCarta');
+    if (m.sumCm > 90) issues.push('sumOver90');
+    if (m.maxSideCm > 60) issues.push('sideOver60');
+    if (m.weightGrams > 2000) issues.push('weightOver2kg');
+
+    if (issues.length > 0) {
+      return {
+        service,
+        status: 'over',
+        price: null,
+        basePrice: null,
+        extraSurcharge: false,
+        tier: null,
+        billedKg: m.actualKg,
+        volumetricApplied: false,
+        sumLimitCm: 90,
+        sumExtraCm: 90,
+        sideLimitCm: 60,
+        sideExtraCm: 60,
+        maxWeightKg: 2,
+        issues,
+        isNormalized: m.isNormalized,
+        nonNormalizedReason: false,
+        metrics: m
+      };
+    }
+
+    let chosen = null;
+    for (const row of yearTable) {
+      if (row.normalizedOnly) {
+        if (m.isNormalized) { chosen = row; break; }
+      } else if (m.weightGrams <= row.maxGrams) {
+        chosen = row;
+        break;
+      }
+    }
+
+    const nonNormalizedDowngrade = m.weightGrams <= 20 && !m.isNormalized;
+    return {
+      service,
+      status: nonNormalizedDowngrade ? 'warn' : 'ok',
+      price: chosen.price,
+      basePrice: chosen.price,
+      extraSurcharge: false,
+      tier: chosen.tier,
+      billedKg: m.actualKg,
+      volumetricApplied: false,
+      sumLimitCm: 90,
+      sumExtraCm: 90,
+      sideLimitCm: 60,
+      sideExtraCm: 60,
+      maxWeightKg: 2,
+      issues: [],
+      isNormalized: m.isNormalized,
+      nonNormalizedReason: nonNormalizedDowngrade,
+      metrics: m
+    };
+  }
+
+  // Paq Estándar / Paq Premium
+  const meetsMin = m.maxSideCm >= 14.5 && m.midSideCm >= 10;
+  const fitsStandard = m.sumCm <= 210 && m.maxSideCm <= 120;
+  const fitsExtra = m.sumCm <= 270 && m.maxSideCm <= 170;
+  const issues = [];
+  if (!meetsMin) issues.push('belowMinPaq');
+  if (m.sumCm > 270) issues.push('sumOver270');
+  else if (m.sumCm > 210) issues.push('sumOver210');
+  if (m.maxSideCm > 170) issues.push('sideOver170');
+  else if (m.maxSideCm > 120) issues.push('sideOver120');
+  if (m.actualKg > 30) issues.push('weightOver30kg');
+  if (m.volumetricKg > 60) issues.push('volOver60kg');
+
+  const billedKg = Math.max(m.actualKg, m.volumetricKg);
+  const volumetricApplied = m.volumetricKg > m.actualKg;
+
+  if (!meetsMin || !fitsExtra || m.actualKg > 30 || m.volumetricKg > 60) {
+    return {
+      service,
+      status: 'over',
+      price: null,
+      basePrice: null,
+      extraSurcharge: false,
+      tier: null,
+      billedKg,
+      volumetricApplied,
+      sumLimitCm: 210,
+      sumExtraCm: 270,
+      sideLimitCm: 120,
+      sideExtraCm: 170,
+      maxWeightKg: 30,
+      issues,
+      isNormalized: false,
+      nonNormalizedReason: false,
+      metrics: m
+    };
+  }
+
+  const lookup = lookupPaqPrice(yearTable, billedKg, service);
+  const extraSurcharge = !fitsStandard;
+  const finalPrice = extraSurcharge
+    ? Math.round(lookup.price * EXTRA_SURCHARGE * 100) / 100
+    : lookup.price;
+
+  return {
+    service,
+    status: extraSurcharge ? 'extra' : 'ok',
+    price: finalPrice,
+    basePrice: lookup.price,
+    extraSurcharge,
+    tier: lookup.tier,
+    volumetricBandExceeded: lookup.volumetricBandExceeded,
+    billedKg,
+    volumetricApplied,
+    sumLimitCm: 210,
+    sumExtraCm: 270,
+    sideLimitCm: 120,
+    sideExtraCm: 170,
+    maxWeightKg: 30,
+    issues,
+    isNormalized: false,
+    nonNormalizedReason: false,
+    metrics: m
+  };
+}
+
+function evaluateAll(config) {
+  const c = normalizeConfig(config);
+  const active = evaluateService(c.service, c);
+  const all = SERVICES.map(svc => evaluateService(svc, c));
+  const eligible = all.filter(r => r.price !== null).sort((a, b) => a.price - b.price);
+  return {
+    config: c,
+    active,
+    all,
+    cheapestEligible: eligible[0] || null
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    SERVICES,
+    PRESETS,
+    TARIFFS,
+    EXTRA_SURCHARGE,
+    normalizeConfig,
+    measurePackage,
+    evaluateService,
+    evaluateAll
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'es-correos-size.language';
+const stateKey = 'es-correos-size.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  lengthCm: 35,
+  widthCm: 25,
+  heightCm: 20,
+  weightGrams: 2200,
+  service: 'paq_std',
+  tariffYear: '2026',
+  weightUnit: 'kg'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(price) {
+  if (price === null || !Number.isFinite(price)) return '—';
+  const num = price.toFixed(2).replace('.', ',');
+  return num + ' €';
+}
+
+function formatKg(kg) {
+  return kg.toFixed(2) + ' kg';
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'es-correos-size', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderGauge(active, t) {
+  const svg = el('limitSvg');
+  if (!svg) return;
+  const W = 600;
+  const padL = 120;
+  const barW = 380;
+  const barX = padL;
+  const m = active.metrics;
+  const isCarta = active.service === 'carta_ord' || active.service === 'carta_cert';
+
+  const nodes = [];
+
+  // Row 1: L+W+H bar
+  const sumMaxScale = isCarta ? 110 : 280;
+  const sumRatio = Math.min(1, m.sumCm / sumMaxScale);
+  const sumLimRatio = active.sumLimitCm / sumMaxScale;
+  const sumColor = m.sumCm > active.sumExtraCm ? '#a63429' : m.sumCm > active.sumLimitCm ? '#9a5b13' : '#2f5746';
+
+  nodes.push(svgEl('text', { x: 14, y: 36, fill: '#222930', 'font-size': 13, 'font-weight': 600 }, t.gaugeSumLabel));
+  nodes.push(svgEl('rect', { x: barX, y: 21, width: barW, height: 18, rx: 6, fill: '#e8e5da' }));
+  if (!isCarta) {
+    const stdW = (210 / sumMaxScale) * barW;
+    const extW = (270 / sumMaxScale) * barW - stdW;
+    nodes.push(svgEl('rect', { x: barX + stdW, y: 21, width: extW, height: 18, fill: '#fbf2e1' }));
+  }
+  nodes.push(svgEl('rect', { x: barX, y: 21, width: Math.max(4, sumRatio * barW), height: 18, rx: 6, fill: sumColor }));
+  nodes.push(svgEl('line', {
+    x1: barX + sumLimRatio * barW, y1: 16, x2: barX + sumLimRatio * barW, y2: 44,
+    stroke: '#222930', 'stroke-width': 2
+  }));
+  nodes.push(svgEl('text', {
+    x: barX + barW + 12, y: 35, fill: sumColor, 'font-size': 13, 'font-weight': 700
+  }, `${m.sumCm} / ${active.sumLimitCm} cm`));
+
+  // Row 2: Max side bar
+  const sideMaxScale = isCarta ? 80 : 180;
+  const sideRatio = Math.min(1, m.maxSideCm / sideMaxScale);
+  const sideLimRatio = active.sideLimitCm / sideMaxScale;
+  const sideColor = m.maxSideCm > active.sideExtraCm ? '#a63429' : m.maxSideCm > active.sideLimitCm ? '#9a5b13' : '#254b6e';
+
+  nodes.push(svgEl('text', { x: 14, y: 82, fill: '#222930', 'font-size': 13, 'font-weight': 600 }, t.gaugeSideLabel));
+  nodes.push(svgEl('rect', { x: barX, y: 67, width: barW, height: 18, rx: 6, fill: '#e8e5da' }));
+  nodes.push(svgEl('rect', { x: barX, y: 67, width: Math.max(4, sideRatio * barW), height: 18, rx: 6, fill: sideColor }));
+  nodes.push(svgEl('line', {
+    x1: barX + sideLimRatio * barW, y1: 62, x2: barX + sideLimRatio * barW, y2: 90,
+    stroke: '#222930', 'stroke-width': 2
+  }));
+  nodes.push(svgEl('text', {
+    x: barX + barW + 12, y: 81, fill: sideColor, 'font-size': 13, 'font-weight': 700
+  }, `${m.maxSideCm} / ${active.sideLimitCm} cm`));
+
+  // Row 3: Actual vs Volumetric weight comparison
+  const wMaxScale = Math.max(isCarta ? 2.5 : 30, m.actualKg, m.volumetricKg, 1);
+  const actW = Math.max(4, Math.min(1, m.actualKg / wMaxScale) * barW);
+  const volW = Math.max(4, Math.min(1, m.volumetricKg / wMaxScale) * barW);
+  const volApplies = !isCarta && m.volumetricKg > m.actualKg;
+
+  nodes.push(svgEl('text', { x: 14, y: 128, fill: '#222930', 'font-size': 13, 'font-weight': 600 }, t.gaugeVolLabel));
+  nodes.push(svgEl('rect', { x: barX, y: 110, width: barW, height: 10, rx: 4, fill: '#e8e5da' }));
+  nodes.push(svgEl('rect', { x: barX, y: 110, width: actW, height: 10, rx: 4, fill: '#254b6e' }));
+  nodes.push(svgEl('rect', { x: barX, y: 124, width: barW, height: 10, rx: 4, fill: '#e8e5da' }));
+  nodes.push(svgEl('rect', {
+    x: barX, y: 124, width: volW, height: 10, rx: 4,
+    fill: volApplies ? '#9a5b13' : '#94a3b8'
+  }));
+  nodes.push(svgEl('text', {
+    x: barX + barW + 12, y: 120, fill: '#254b6e', 'font-size': 11.5, 'font-weight': 600
+  }, `${m.actualKg.toFixed(2)} kg`));
+  nodes.push(svgEl('text', {
+    x: barX + barW + 12, y: 134, fill: volApplies ? '#9a5b13' : '#55606b', 'font-size': 11.5, 'font-weight': 600
+  }, `${m.volumetricKg.toFixed(2)} vol`));
+
+  svg.replaceChildren(...nodes);
+}
+
+function renderCompare(res, t) {
+  const list = el('compareList');
+  if (!list) return;
+  const rows = res.all.map(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cmp-row';
+    btn.setAttribute('aria-current', item.service === state.service ? 'true' : 'false');
+    btn.onclick = () => {
+      state = normalizeConfig({ ...state, service: item.service });
+      saveState();
+      render();
+    };
+
+    const name = document.createElement('span');
+    name.className = 'cmp-name';
+    name.textContent = t['svc_' + item.service];
+
+    const badge = document.createElement('span');
+    badge.className = 'cmp-badge';
+    badge.dataset.status = item.status;
+    badge.textContent = item.status === 'ok' ? t.fitOk
+      : item.status === 'extra' ? t.fitExtra
+      : item.status === 'warn' ? t.fitNonNorm
+      : t.fitOver;
+
+    const price = document.createElement('span');
+    price.className = 'cmp-price';
+    price.dir = 'ltr';
+    price.textContent = formatEur(item.price);
+
+    btn.append(name, badge, price);
+    return btn;
+  });
+  list.replaceChildren(...rows);
+}
+
+function renderTip(res, t) {
+  const tip = el('heroTip');
+  const active = res.active;
+  const m = active.metrics;
+  if (active.issues.length > 0) {
+    const key = 'issue_' + active.issues[0];
+    tip.dataset.tone = 'danger';
+    tip.textContent = (t[key] || '')
+      .replace('{sum}', String(m.sumCm))
+      .replace('{side}', String(m.maxSideCm));
+    return;
+  }
+  if (active.extraSurcharge) {
+    tip.dataset.tone = 'warn';
+    tip.textContent = t.tipExtra
+      .replace('{sum}', String(m.sumCm))
+      .replace('{side}', String(m.maxSideCm));
+    return;
+  }
+  if (active.nonNormalizedReason) {
+    tip.dataset.tone = 'warn';
+    tip.textContent = t.tipNonNorm;
+    return;
+  }
+  if (active.volumetricApplied) {
+    tip.dataset.tone = 'warn';
+    tip.textContent = t.tipVolumetric
+      .replace('{vol}', m.volumetricKg.toFixed(2))
+      .replace('{act}', m.actualKg.toFixed(2));
+    return;
+  }
+  if (active.isNormalized) {
+    tip.dataset.tone = '';
+    tip.textContent = t.tipNormalized;
+    return;
+  }
+  if (res.cheapestEligible && res.cheapestEligible.service !== active.service && res.cheapestEligible.price < active.price) {
+    const save = formatEur(active.price - res.cheapestEligible.price);
+    tip.dataset.tone = '';
+    tip.textContent = t.tipCheaper
+      .replace('{svc}', t['svc_' + res.cheapestEligible.service])
+      .replace('{price}', formatEur(res.cheapestEligible.price))
+      .replace('{save}', save);
+    return;
+  }
+  tip.dataset.tone = '';
+  tip.textContent = '';
+}
+
+function matchesPreset(p) {
+  return Math.abs(state.lengthCm - p.lengthCm) < 0.05 &&
+    Math.abs(state.widthCm - p.widthCm) < 0.05 &&
+    Math.abs(state.heightCm - p.heightCm) < 0.05 &&
+    state.weightGrams === p.weightGrams &&
+    state.service === p.service;
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = evaluateAll(state);
+  state = res.config;
+  const active = res.active;
+  const m = active.metrics;
+
+  const pill = el('statusPill');
+  const statusMap = {
+    ok: t.statusOk,
+    warn: t.statusWarn,
+    extra: t.statusExtra,
+    over: t.statusOver
+  };
+  pill.dataset.status = active.status;
+  pill.textContent = statusMap[active.status];
+
+  el('priceValue').textContent = active.price !== null ? formatEur(active.price) : t.notEligible;
+  const metaParts = [t['svc_' + active.service], state.tariffYear];
+  if (active.volumetricApplied) {
+    metaParts.push(t.volAppliedTag
+      .replace('{vol}', m.volumetricKg.toFixed(2))
+      .replace('{act}', m.actualKg.toFixed(2)));
+  } else {
+    metaParts.push(t.actualWeightTag.replace('{act}', m.actualKg.toFixed(2)));
+  }
+  el('serviceMeta').textContent = metaParts.join(' · ');
+
+  el('sumMetricVal').textContent = `${m.sumCm} / ${active.sumLimitCm} cm`;
+  el('sideMetricVal').textContent = `${m.maxSideCm} / ${active.sideLimitCm} cm`;
+  el('weightMetricVal').textContent = formatKg(active.billedKg);
+
+  renderTip(res, t);
+  renderGauge(active, t);
+  renderCompare(res, t);
+
+  // Active button states
+  for (const btn of document.querySelectorAll('[data-service]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.service === state.service));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    const p = PRESETS[btn.dataset.preset];
+    btn.setAttribute('aria-pressed', String(Boolean(p && matchesPreset(p))));
+  }
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.tariffYear));
+  }
+
+  // Sync numeric inputs without disturbing active typing
+  const syncInput = (id, val) => {
+    const node = el(id);
+    if (node && document.activeElement !== node) node.value = String(val);
+  };
+  syncInput('lenInput', state.lengthCm);
+  syncInput('widInput', state.widthCm);
+  syncInput('heiInput', state.heightCm);
+
+  const unitBtn = el('unitToggle');
+  unitBtn.textContent = state.weightUnit;
+  const wDown = el('weightDown');
+  const wUp = el('weightUp');
+  const wInput = el('weightInput');
+  if (state.weightUnit === 'g') {
+    wDown.textContent = '−10';
+    wUp.textContent = '+10';
+    wInput.min = '1';
+    wInput.max = '100000';
+    wInput.step = '5';
+    syncInput('weightInput', state.weightGrams);
+  } else {
+    wDown.textContent = '−0.5';
+    wUp.textContent = '+0.5';
+    wInput.min = '0.01';
+    wInput.max = '100';
+    wInput.step = '0.1';
+    syncInput('weightInput', +(state.weightGrams / 1000).toFixed(2));
+  }
+}
+
+function patchState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-service]')) {
+  btn.onclick = () => patchState({ service: btn.dataset.service });
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    const weightUnit = p.weightGrams < 1000 ? 'g' : 'kg';
+    patchState({ ...p, weightUnit });
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => patchState({ tariffYear: btn.dataset.year });
+}
+
+el('lenDown').onclick = () => patchState({ lengthCm: state.lengthCm - 1 });
+el('lenUp').onclick = () => patchState({ lengthCm: state.lengthCm + 1 });
+el('lenInput').oninput = () => {
+  const v = Number(el('lenInput').value);
+  if (Number.isFinite(v) && v > 0) patchState({ lengthCm: v });
+};
+el('lenInput').onblur = () => { el('lenInput').value = String(state.lengthCm); };
+
+el('widDown').onclick = () => patchState({ widthCm: state.widthCm - 1 });
+el('widUp').onclick = () => patchState({ widthCm: state.widthCm + 1 });
+el('widInput').oninput = () => {
+  const v = Number(el('widInput').value);
+  if (Number.isFinite(v) && v > 0) patchState({ widthCm: v });
+};
+el('widInput').onblur = () => { el('widInput').value = String(state.widthCm); };
+
+el('heiDown').onclick = () => patchState({ heightCm: state.heightCm - 0.5 });
+el('heiUp').onclick = () => patchState({ heightCm: state.heightCm + 0.5 });
+el('heiInput').oninput = () => {
+  const v = Number(el('heiInput').value);
+  if (Number.isFinite(v) && v > 0) patchState({ heightCm: v });
+};
+el('heiInput').onblur = () => { el('heiInput').value = String(state.heightCm); };
+
+el('unitToggle').onclick = () => {
+  patchState({ weightUnit: state.weightUnit === 'g' ? 'kg' : 'g' });
+};
+
+el('weightDown').onclick = () => {
+  const delta = state.weightUnit === 'g' ? -10 : -500;
+  patchState({ weightGrams: Math.max(1, state.weightGrams + delta) });
+};
+el('weightUp').onclick = () => {
+  const delta = state.weightUnit === 'g' ? 10 : 500;
+  patchState({ weightGrams: Math.min(100000, state.weightGrams + delta) });
+};
+el('weightInput').oninput = () => {
+  const v = Number(el('weightInput').value);
+  if (!Number.isFinite(v) || v <= 0) return;
+  const grams = state.weightUnit === 'g' ? Math.round(v) : Math.round(v * 1000);
+  patchState({ weightGrams: grams });
+};
+el('weightInput').onblur = () => {
+  el('weightInput').value = state.weightUnit === 'g'
+    ? String(state.weightGrams)
+    : String(+(state.weightGrams / 1000).toFixed(2));
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = evaluateAll(state);
+  const a = res.active;
+  const m = a.metrics;
+  const statusMap = {
+    ok: t.statusOk,
+    warn: t.statusWarn,
+    extra: t.statusExtra,
+    over: t.statusOver
+  };
+  const text = t.summaryTemplate
+    .replace('{year}', state.tariffYear)
+    .replace('{service}', t['svc_' + a.service])
+    .replace('{status}', statusMap[a.status])
+    .replace('{l}', String(m.lengthCm))
+    .replace('{w}', String(m.widthCm))
+    .replace('{h}', String(m.heightCm))
+    .replace('{sum}', String(m.sumCm))
+    .replace('{act}', m.actualKg.toFixed(2))
+    .replace('{vol}', m.volumetricKg.toFixed(2))
+    .replace('{billed}', a.billedKg.toFixed(2))
+    .replace('{price}', a.price !== null ? formatEur(a.price) : t.notEligible);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
